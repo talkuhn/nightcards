@@ -17,13 +17,12 @@ body.dark{--washi:#121a30;--surface:#1c2643;--ink:#f6ecd8;--ink-muted:#c2b7a0;--
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:"Heebo",-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--washi);transition:background-color .35s,color .35s}
 .app{height:100vh;height:100dvh;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-.masthead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:8px;flex-shrink:0}
-.title-group{display:flex;align-items:center;gap:8px}
-.hanko{width:26px;height:26px;border:2px solid var(--vermilion);color:var(--vermilion);font:900 13px "Frank Ruhl Libre",serif;display:grid;place-items:center;transform:rotate(-4deg)}
-.masthead-title{margin:0;font:700 20px "Frank Ruhl Libre",serif}
 .counter{font-size:12px;color:var(--ink-muted);direction:ltr}
-.index-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;flex-shrink:0}
-.group{display:flex;gap:6px;flex-wrap:wrap}
+.index-bar{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-shrink:0;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.group{display:flex;gap:6px}
+.index-bar .group{gap:4px}
+.index-bar button{padding:0 7px}
+.index-bar .icon-btn{width:30px;padding:0;font-size:14px}
 button{font-family:inherit}
 .mode-btn,.text-action,.action-btn{appearance:none;cursor:pointer;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:99px;font-size:11px;font-weight:500;line-height:1;height:28px;padding:0 11px;white-space:nowrap}
 .mode-btn.active{background:var(--indigo);border-color:var(--indigo);color:#fff}
@@ -155,22 +154,21 @@ button{font-family:inherit}
     .toast{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-14px);background:var(--ink);color:var(--surface);padding:8px 18px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
 </style>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="apple-touch-icon.png">
 </head>
 <body>
 <div class="app">
-  <header class="masthead">
-    <div class="title-group"><div class="hanko" aria-hidden="true">話</div><h1 class="masthead-title">קלפי שיחה</h1></div>
-    <span class="counter" id="counterText" title="שאלות שנותרו בסבב"></span>
-  </header>
   <nav class="index-bar" aria-label="מצב משחק וכלים">
     <div class="group" role="group" aria-label="מצב משחק">
       <button class="mode-btn active" id="modeSingleBtn" type="button">קלף בודד</button>
       <button class="mode-btn" id="modeTrioBtn" type="button">בחירה מ-3</button>
     </div>
+    <span class="counter" id="counterText" title="שאלות שנותרו בסבב"></span>
     <div class="group">
-      <button class="text-action" id="soundBtn" type="button"></button>
-      <button class="text-action" id="themeBtn" type="button">מצב לילה</button>
-      <button class="text-action" id="helpBtn" type="button">מדריך והורים</button>
+      <button class="text-action icon-btn" id="soundBtn" type="button"></button>
+      <button class="text-action icon-btn" id="themeBtn" type="button"></button>
+      <button class="text-action" id="helpBtn" type="button">הוראות</button>
     </div>
   </nav>
   <main class="stage">
@@ -447,7 +445,7 @@ function showToast(msg) {
 }
 
 function updateUI() {
-  $("counterText").textContent = `${state.deck.length} / ${QUESTIONS.length}`;
+  $("counterText").textContent = `${state.deck.length}/${QUESTIONS.length}`;
   $("prevBtn").disabled = state.history.length === 0 || state.mode === "trio";
 }
 
@@ -616,11 +614,17 @@ function fullShuffle() {
   if (state.mode === "trio") dealTrio(); else updateUI();
 }
 
+function label(id, icon, text) {
+  $(id).textContent = icon;
+  $(id).title = text;
+  $(id).setAttribute("aria-label", text);
+}
+
 function applyLabels() {
   document.body.classList.toggle("dark", state.dark);
-  $("themeBtn").textContent = state.dark ? "מצב יום" : "מצב לילה";
+  label("themeBtn", state.dark ? "☀️" : "🌙", state.dark ? "מצב יום" : "מצב לילה");
   $("themeColorMeta").setAttribute("content", state.dark ? "#121a30" : "#fbf1df");
-  $("soundBtn").textContent = state.muted ? "צליל קערה: מושתק" : "צליל קערה: פעיל";
+  label("soundBtn", state.muted ? "🔇" : "🔊", state.muted ? "צליל קערה: מושתק" : "צליל קערה: פעיל");
 }
 
 singleCard.addEventListener("click", advance);
